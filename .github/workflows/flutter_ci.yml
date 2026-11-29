@@ -285,9 +285,14 @@ jobs:
           patrol test \
             --target patrol_test \
             --device "${{ steps.sim.outputs.udid }}" \
-            --verbose
-          TEST_EXIT=$?
+            --verbose 2>&1 | tee patrol_output/patrol.log
+          TEST_EXIT=${PIPESTATUS[0]}
           set -e
+
+          echo ""
+          echo "=================== Errors found in log ==================="
+          grep -n -E "error:|BUILD FAILED|The following build commands failed|failed:" patrol_output/patrol.log | head -50 || true
+          echo "==========================================================="
 
           kill -INT $RECORD_PID || true
           wait $RECORD_PID 2>/dev/null || true
