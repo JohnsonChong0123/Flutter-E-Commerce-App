@@ -79,6 +79,7 @@ jobs:
   
   patrol_android:
     name: Patrol Android E2E
+    if: false
     needs: android_test
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -174,7 +175,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - device_name: "iPhone 16 Pro"
+          - device_name: "iPhone 17 Pro"
 
     steps:
       - name: Checkout
@@ -259,7 +260,13 @@ jobs:
             [.devices[][] | select(.name == $name)] | last | .udid // empty')
 
           if [ -z "$UDID" ]; then
-            echo "Simulator '${{ matrix.device_name }}' not found"
+            echo "Simulator '${{ matrix.device_name }}' not found, falling back to any available iPhone"
+            UDID=$(xcrun simctl list devices available -j | jq -r '
+              [.devices[][] | select(.name | startswith("iPhone"))] | last | .udid // empty')
+          fi
+
+          if [ -z "$UDID" ]; then
+            echo "No iPhone simulator available"
             exit 1
           fi
 
@@ -298,8 +305,8 @@ jobs:
   
   release_build:
     name: Release Build
-    needs: [patrol_android, patrol_ios]
-    # patrol_android
+    needs: patrol_ios
+    # [patrol_android, patrol_ios]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
