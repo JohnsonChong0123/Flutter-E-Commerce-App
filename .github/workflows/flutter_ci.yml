@@ -192,6 +192,9 @@ jobs:
           flutter-version: 3.44.4
           channel: stable
 
+      - name: Disable Swift Package Manager
+        run: flutter config --no-enable-swift-package-manager
+
       - name: Precache iOS
         run: flutter precache --ios
 
