@@ -139,4 +139,23 @@ void main() {
       expect(find.byType(Loader), findsOneWidget);
     },
   );
+  testWidgets('State Test: Loader disappears after loading finishes', (
+    WidgetTester tester,
+  ) async {
+    whenListen(
+      mockAuthBloc,
+      Stream.fromIterable([
+        const AuthLoading(type: AuthLoadingType.normal),
+        AuthInitial(),
+      ]),
+      initialState: AuthInitial(),
+    );
+
+    await tester.pumpWidget(makeTestableWidget(const LoginScreen()));
+    await tester.pump(); // loading frame
+    await tester.pump(); // finished frame
+
+    expect(find.byType(Loader), findsNothing);
+    expect(find.byKey(const Key('loginButton')), findsOneWidget);
+  });
 }
