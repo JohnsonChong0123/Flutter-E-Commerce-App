@@ -44,4 +44,20 @@ post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
   end
+
+  # Xcode 26 workaround: swiftCompatibility* libs are not found by the linker
+  # (it searches a missing Metal.xctoolchain path). Allow these symbols to be undefined.
+  ld_flags = %w[
+    -Wl,-U,__swift_FORCE_LOAD_$_swiftCompatibility51
+    -Wl,-U,__swift_FORCE_LOAD_$_swiftCompatibility56
+    -Wl,-U,__swift_FORCE_LOAD_$_swiftCompatibilityConcurrency
+  ].join(' ')
+
+  xcconfig_glob = File.join(installer.sandbox.root.to_s, 'Target Support Files', 'Pods-*RunnerUITests*', '*.xcconfig')
+  Dir.glob(xcconfig_glob).each do |path|
+    content = File.read(path)
+    next if content.include?('swiftCompatibility56')
+    patched = content.gsub(/^OTHER_LDFLAGS = (.*)$/) { "OTHER_LDFLAGS = #{$1} #{ld_flags}" }
+    File.write(path, patched)
+  end
 end
