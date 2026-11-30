@@ -214,6 +214,21 @@ jobs:
         working-directory: ios
         run: pod install --repo-update
 
+      - name: Remove Firebase dSYM script from RunnerUITests (CI only)
+        working-directory: ios
+        run: |
+          ruby -e "require 'xcodeproj'" 2>/dev/null || gem install xcodeproj --no-document
+          ruby <<'RUBY'
+          require 'xcodeproj'
+          project = Xcodeproj::Project.open('Runner.xcodeproj')
+          target = project.targets.find { |t| t.name == 'RunnerUITests' }
+          abort 'RunnerUITests target not found' unless target
+          phases = target.shell_script_build_phases.select { |p| p.name == 'Upload dSYMs to Firebase' }
+          puts "Removing #{phases.size} phase(s) from RunnerUITests"
+          phases.each(&:remove_from_project)
+          project.save
+          RUBY
+
       - name: Install Patrol CLI
         run: dart pub global activate patrol_cli 4.7.0
 
