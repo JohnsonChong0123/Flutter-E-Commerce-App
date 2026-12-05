@@ -339,15 +339,22 @@ class _MapSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (defaultTargetPlatform != TargetPlatform.android) {
-      return const Center(
-        child: Text('Native Google Maps is supported on Android only.'),
-      );
+    const viewType = 'com.example.e_commerce_client/address_picker_map_view';
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return AndroidView(
+          viewType: viewType,
+          onPlatformViewCreated: onMapCreated,
+        );
+      case TargetPlatform.iOS:
+        return UiKitView(
+          viewType: viewType,
+          onPlatformViewCreated: onMapCreated,
+        );
+      default:
+        return const Center(
+          child: Text('Native Google Maps is supported on Android and iOS.'),
+        );
     }
-
-    return AndroidView(
-      viewType: 'com.example.e_commerce_client/address_picker_map_view',
-      onPlatformViewCreated: onMapCreated,
-    );
   }
 }

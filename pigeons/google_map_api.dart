@@ -6,6 +6,7 @@ import 'package:pigeon/pigeon.dart';
     dartOut: 'lib/data/sources/remote/generated/google_map_api.g.dart',
     kotlinOut:
         'android/app/src/main/kotlin/com/example/app/generated/google_map_api.g.kt',
+    swiftOut: 'ios/Runner/GoogleMapApi.g.swift',
     kotlinOptions: KotlinOptions(package: 'com.example.app.generated'),
   ),
 )
@@ -28,7 +29,7 @@ class MarkerDto {
 @HostApi()
 abstract class GoogleMapHostApi {
   void initializeMap(int viewId);
-  
+
   void moveCamera(int viewId, double latitude, double longitude, double zoom);
 }
 
