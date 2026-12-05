@@ -5,3 +5,4 @@
 
 GOOGLE_CLIENT_ID = your_ios_client_id.apps.googleusercontent.com
 GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.your_ios_client_id
+GOOGLE_MAPS_API_KEY = your_ios_google_maps_api_key
