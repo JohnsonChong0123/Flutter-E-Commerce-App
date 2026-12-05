@@ -119,7 +119,7 @@ cd Flutter-E-Commerce-App
 
 # 2. Set up environment variables
 cp .env.example .env
-cp ios/FlutterConfig.xcconfig.template ios/FlutterConfig.xcconfig
+cp ios/Flutter/FlutterConfig.xcconfig.template ios/FlutterConfig.xcconfig
 # Fill in your credentials in .env and ios/FlutterConfig.xcconfig
 
 # 3. Install dependencies
@@ -153,7 +153,10 @@ Create ios/FlutterConfig.xcconfig (this file is ignored by git) and populate it 
 
 GOOGLE_CLIENT_ID = your_ios_client_id.apps.googleusercontent.com
 GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.your_ios_client_id
+GOOGLE_MAPS_API_KEY = your_ios_google_maps_api_key
 ```
+
+Enable the Maps SDK for iOS for this key in Google Cloud Console and restrict it to this app's iOS bundle ID. iOS builds and CocoaPods installation require macOS with Xcode.
 
 > **Note**: If the backend service is not deployed online, please follow the instructions in the [Backend Repository](https://github.com/JohnsonChong0123/FastAPI-E-Commerce-Backend) to start the API service locally, and set `SERVER_URL` to your local address.
 

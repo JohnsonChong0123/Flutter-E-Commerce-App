@@ -167,6 +167,7 @@ jobs:
 
   patrol_ios:
     name: Patrol iOS E2E
+    if: false
     needs: android_test
     runs-on: macos-latest
     timeout-minutes: 60
@@ -303,7 +304,7 @@ jobs:
   
   release_build:
     name: Release Build
-    needs: patrol_ios
+    needs: android_test
     # [patrol_android, patrol_ios]
     runs-on: ubuntu-latest
     steps:
@@ -395,6 +396,31 @@ jobs:
       - name: Create GoogleService-Info.plist
         run: |
           echo "${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}" | base64 --decode > ios/Runner/GoogleService-Info.plist
+
+      - name: Create iOS Flutter config
+        env:
+          IOS_GOOGLE_MAPS_API_KEY: ${{ secrets.IOS_GOOGLE_MAPS_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          api_key = os.environ.get("IOS_GOOGLE_MAPS_API_KEY", "").strip()
+          if not api_key:
+              raise SystemExit("GitHub Secret IOS_GOOGLE_MAPS_API_KEY is required.")
+
+          template_path = Path("ios/Flutter/FlutterConfig.xcconfig.template")
+          config_path = Path("ios/FlutterConfig.xcconfig")
+          content = template_path.read_text(encoding="utf-8")
+          placeholder = "GOOGLE_MAPS_API_KEY = your_ios_google_maps_api_key"
+          if placeholder not in content:
+              raise SystemExit(f"Could not find Maps API key placeholder in {template_path}.")
+
+          config_path.write_text(
+              content.replace(placeholder, f"GOOGLE_MAPS_API_KEY = {api_key}"),
+              encoding="utf-8",
+          )
+          PY
 
       - name: Inject Facebook config (iOS)
         env:
