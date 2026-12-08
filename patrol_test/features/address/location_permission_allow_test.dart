@@ -46,9 +46,7 @@ void main() {
     sl.allowReassignment = true;
     await sl.reset();
     sl.registerSingleton<MapRemoteData>(mapRemoteData);
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() {
-      debugDefaultTargetPlatformOverride = null;
       addressBloc.close();
       userCubit.close();
       mapRemoteData.dispose();
