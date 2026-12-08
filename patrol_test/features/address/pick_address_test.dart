@@ -75,9 +75,11 @@ void main() {
 
     expect(await $.platform.mobile.isPermissionDialogVisible(), isTrue);
     await $.platform.mobile.denyPermission();
-    await $.pumpAndSettle(timeout: const Duration(seconds: 10));
+    await $.pump(const Duration(seconds: 1));
+    await $(
+      'Saved test address',
+    ).waitUntilVisible(timeout: const Duration(seconds: 10));
 
-    expect($('Saved test address'), findsOneWidget);
     expect($('Lat: 3.150000, Lng: 101.700000'), findsOneWidget);
   });
 
@@ -97,9 +99,7 @@ void main() {
     sl.allowReassignment = true;
     await sl.reset();
     sl.registerSingleton<MapRemoteData>(mapRemoteData);
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() {
-      debugDefaultTargetPlatformOverride = null;
       addressBloc.close();
       userCubit.close();
       mapRemoteData.dispose();

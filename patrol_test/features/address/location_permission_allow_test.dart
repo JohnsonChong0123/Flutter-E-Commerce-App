@@ -16,7 +16,6 @@ import 'package:e_commerce_client/presentation/blocs/address/address_bloc.dart';
 import 'package:e_commerce_client/presentation/cubits/user/user_cubit.dart';
 import 'package:e_commerce_client/presentation/screens/address/pick_address_screen.dart';
 import 'package:e_commerce_client/service_locator.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,7 +63,7 @@ void main() {
         ),
       ),
     );
-    await $.pumpAndSettle();
+    await $.pump(const Duration(seconds: 1));
 
     addressBloc.add(const MapViewCreated(mapViewId: 7));
     await $.pump();
