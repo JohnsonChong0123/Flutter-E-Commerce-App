@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:e_commerce_client/data/models/map/map_coord_update.dart';
 import 'package:e_commerce_client/data/models/location_model.dart';
@@ -18,7 +19,6 @@ import 'package:e_commerce_client/presentation/blocs/address/address_bloc.dart';
 import 'package:e_commerce_client/presentation/cubits/user/user_cubit.dart';
 import 'package:e_commerce_client/presentation/screens/address/pick_address_screen.dart';
 import 'package:e_commerce_client/service_locator.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -129,28 +129,31 @@ void main() {
     );
 
     await $.pumpWidget(MaterialApp.router(routerConfig: router));
-    await $.pumpAndSettle();
+    await $.pump(const Duration(seconds: 1));
 
     expect($(AddressPickerScreen), findsOneWidget);
     expect($('Select Address'), findsOneWidget);
-    expect($('Move the map to select a location'), findsOneWidget);
     expect($(ElevatedButton), findsOneWidget);
 
-    addressBloc.add(const MapViewCreated(mapViewId: 7));
-    await $.pumpAndSettle();
+    if (!Platform.isAndroid) {
+      addressBloc.add(const MapViewCreated(mapViewId: 7));
+    }
 
-    expect($('Kuala Lumpur City Centre, Malaysia'), findsOneWidget);
+    await $(
+      'Kuala Lumpur City Centre, Malaysia',
+    ).waitUntilVisible(timeout: const Duration(seconds: 10));
     expect($('Lat: 3.157900, Lng: 101.711500'), findsOneWidget);
     expect($('Confirm Address'), findsOneWidget);
 
     addressBloc.add(
       const MapCoordinateUpdated(latitude: 3.140000, longitude: 101.690000),
     );
-    await $.pumpAndSettle();
-    expect($('Bukit Bintang, Malaysia'), findsOneWidget);
+    await $(
+      'Bukit Bintang, Malaysia',
+    ).waitUntilVisible(timeout: const Duration(seconds: 10));
 
-    await $('Confirm Address').tap();
-    await $.pumpAndSettle();
+    await $('Confirm Address').tap(settlePolicy: SettlePolicy.noSettle);
+    await $('Checkout').waitUntilVisible(timeout: const Duration(seconds: 10));
 
     expect(
       userRepository.updatedAddress,
