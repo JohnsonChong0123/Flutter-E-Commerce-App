@@ -67,7 +67,7 @@ void main() {
         ),
       ),
     );
-    await $.pumpAndSettle();
+    await $.pump(const Duration(seconds: 1));
 
     addressBloc.add(const MapViewCreated(mapViewId: 7));
     await $.pump();

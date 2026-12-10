@@ -153,7 +153,6 @@ jobs:
             --environment-variables clearPackageData=true \
             --directories-to-pull=/sdcard/Download/screenshots \
             --results-bucket=atelier-test-lab-results \
-            --grant-permissions=none
 
       - name: Upload Patrol Results
         if: always()
