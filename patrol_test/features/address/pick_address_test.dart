@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:patrol/patrol.dart';
 
@@ -34,7 +35,7 @@ void main() {
     final userRemoteData = _FakeUserRemoteData();
     final mapRepository = MapRepositoryImpl(
       mapRemoteData: mapRemoteData,
-      geocodingRemoteData: GeocodingRemoteDataImpl(),
+      geocodingRemoteData: _DeniedGeocodingRemoteData(),
       userRemoteData: userRemoteData,
     );
     final addressBloc = AddressPickerBloc(
@@ -277,3 +278,9 @@ class _FakeUserRepository implements UserRepository {
         ),
       );
 }
+
+class _DeniedGeocodingRemoteData extends GeocodingRemoteDataImpl {
+  @override
+  Future<LocationPermission> checkAndRequestPermission() async =>
+      LocationPermission.denied;
+  }
