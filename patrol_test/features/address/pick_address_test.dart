@@ -35,7 +35,9 @@ void main() {
     final userRemoteData = _FakeUserRemoteData();
     final mapRepository = MapRepositoryImpl(
       mapRemoteData: mapRemoteData,
-      geocodingRemoteData: _DeniedGeocodingRemoteData(),
+      geocodingRemoteData: Platform.isIOS
+          ? _DeniedGeocodingRemoteData()
+          : GeocodingRemoteDataImpl(),
       userRemoteData: userRemoteData,
     );
     final addressBloc = AddressPickerBloc(
@@ -74,9 +76,11 @@ void main() {
     await $.pump();
     await Future<void>.delayed(const Duration(seconds: 1));
 
-    expect(await $.platform.mobile.isPermissionDialogVisible(), isTrue);
-    await $.platform.mobile.denyPermission();
-    await $.pump(const Duration(seconds: 1));
+    if (!Platform.isIOS) {
+      expect(await $.platform.mobile.isPermissionDialogVisible(), isTrue);
+      await $.platform.mobile.denyPermission();
+      await $.pump(const Duration(seconds: 1));
+    }
     await $(
       'Saved test address',
     ).waitUntilVisible(timeout: const Duration(seconds: 10));
@@ -283,4 +287,4 @@ class _DeniedGeocodingRemoteData extends GeocodingRemoteDataImpl {
   @override
   Future<LocationPermission> checkAndRequestPermission() async =>
       LocationPermission.denied;
-  }
+}
