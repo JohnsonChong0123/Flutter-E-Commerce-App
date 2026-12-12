@@ -1,17 +1,17 @@
+import 'package:e_commerce_client/core/errors/failure.dart' as errors;
+import 'package:e_commerce_client/domain/entity/user_entity.dart';
 import 'package:e_commerce_client/presentation/screens/auth/login_screen.dart';
 import 'package:e_commerce_client/presentation/screens/auth/sign_up_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
-import 'package:e_commerce_client/main.dart' as app;
-import '../../helpers/mocks/mock_auth_remote_data.dart';
-import '../../helpers/setup/test_service_locator.dart';
+import 'package:fpdart/fpdart.dart';
+import 'auth_test_app.dart';
 
 void main() {
   patrolTest('SignUp → Enter user details → Navigate to Home', ($) async {
-    await initTestServiceLocator(authRemoteData: MockAuthRemoteDataSignUp());
-
-    app.isTestMode = true;
-    app.main();
+    final authBloc = createAuthTestBloc(_FakeAuthRepository());
+    addTearDown(authBloc.close);
+    await $.pumpWidget(AuthTestApp(authBloc: authBloc));
     await $.pumpAndSettle(timeout: const Duration(seconds: 10));
 
     expect($(LoginScreen), findsOneWidget);
@@ -45,10 +45,9 @@ void main() {
   });
 
   patrolTest('SignUp → Enter empty user details → Stay on SignUp', ($) async {
-    await initTestServiceLocator(authRemoteData: MockAuthRemoteDataSignUp());
-
-    app.isTestMode = true;
-    app.main();
+    final authBloc = createAuthTestBloc(_FakeAuthRepository());
+    addTearDown(authBloc.close);
+    await $.pumpWidget(AuthTestApp(authBloc: authBloc));
     await $.pumpAndSettle(timeout: const Duration(seconds: 10));
 
     expect($(LoginScreen), findsOneWidget);
@@ -89,10 +88,9 @@ void main() {
   patrolTest('SignUp → Click on Login Text → Navigate to Login Screen', (
     $,
   ) async {
-    await initTestServiceLocator(authRemoteData: MockAuthRemoteDataLogin());
-
-    app.isTestMode = true;
-    app.main();
+    final authBloc = createAuthTestBloc(_FakeAuthRepository());
+    addTearDown(authBloc.close);
+    await $.pumpWidget(AuthTestApp(authBloc: authBloc));
     await $.pumpAndSettle(timeout: const Duration(seconds: 10));
 
     expect($(LoginScreen), findsOneWidget);
@@ -107,4 +105,19 @@ void main() {
 
     expect($('Login'), findsOneWidget);
   });
+}
+
+class _FakeAuthRepository extends FakeAuthRepository {
+  @override
+  Future<Either<errors.Failure, UserEntity>> getCurrentUser() async =>
+      left(const errors.Failure('Unauthorized'));
+
+  @override
+  Future<Either<errors.Failure, Unit>> signUpWithEmailPassword({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    required String phone,
+  }) async => right(unit);
 }
