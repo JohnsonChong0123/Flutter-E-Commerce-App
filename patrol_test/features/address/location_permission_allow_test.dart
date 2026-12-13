@@ -75,6 +75,7 @@ void main() {
 
     expect(await $.platform.mobile.isPermissionDialogVisible(), isFalse);
     expect($(AddressPickerScreen), findsOneWidget);
+    await Future<void>.delayed(const Duration(seconds: 2));
   });
 }
 

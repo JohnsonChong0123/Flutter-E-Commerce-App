@@ -9,7 +9,6 @@ import 'package:e_commerce_client/data/sources/remote/map_remote_data.dart';
 import 'package:e_commerce_client/data/sources/remote/user_remote_data.dart';
 import 'package:e_commerce_client/domain/entity/address/address_entity.dart';
 import 'package:e_commerce_client/domain/entity/location_entity.dart';
-import 'package:e_commerce_client/domain/repositories/map_repository.dart';
 import 'package:e_commerce_client/domain/repositories/user_repository.dart';
 import 'package:e_commerce_client/domain/usecases/address/reverse_geocode.dart';
 import 'package:e_commerce_client/domain/usecases/user/get_user_location.dart';
@@ -24,8 +23,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:go_router/go_router.dart';
 import 'package:patrol/patrol.dart';
+import 'pick_address_test_app.dart';
 
 void main() {
   patrolTest('Location permission denied → Use saved address fallback', (
@@ -86,54 +85,14 @@ void main() {
     ).waitUntilVisible(timeout: const Duration(seconds: 10));
 
     expect($('Lat: 3.150000, Lng: 101.700000'), findsOneWidget);
+    await Future<void>.delayed(const Duration(seconds: 2));
   });
 
   patrolTest('Pick address → Resolve location → Confirm address', ($) async {
-    final mapRemoteData = _FakeMapRemoteData();
-    final mapRepository = _FakeMapRepository();
-    final userRepository = _FakeUserRepository();
-    final addressBloc = AddressPickerBloc(
-      mapRepository: mapRepository,
-      reverseGeocodeUseCase: ReverseGeocodeUseCase(mapRepository),
-    );
-    final userCubit = UserCubit(
-      updateUserAddress: UpdateAddress(userRepository),
-      getUserLocation: GetUserLocation(userRepository),
-    );
-
-    sl.allowReassignment = true;
-    await sl.reset();
-    sl.registerSingleton<MapRemoteData>(mapRemoteData);
-    addTearDown(() {
-      addressBloc.close();
-      userCubit.close();
-      mapRemoteData.dispose();
-      sl.reset();
-    });
-
-    final router = GoRouter(
-      initialLocation: '/pick-address',
-      routes: [
-        GoRoute(
-          name: 'pick-address',
-          path: '/pick-address',
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider.value(value: addressBloc),
-              BlocProvider.value(value: userCubit),
-            ],
-            child: const AddressPickerScreen(),
-          ),
-        ),
-        GoRoute(
-          name: 'checkout',
-          path: '/checkout',
-          builder: (context, state) => const Scaffold(body: Text('Checkout')),
-        ),
-      ],
-    );
-
-    await $.pumpWidget(MaterialApp.router(routerConfig: router));
+    final harness = PickAddressTestHarness();
+    await harness.setUp();
+    addTearDown(harness.dispose);
+    await $.pumpWidget(harness.app);
     await $.pump(const Duration(seconds: 1));
 
     expect($(AddressPickerScreen), findsOneWidget);
@@ -141,7 +100,7 @@ void main() {
     expect($(ElevatedButton), findsOneWidget);
 
     if (!Platform.isAndroid) {
-      addressBloc.add(const MapViewCreated(mapViewId: 7));
+      harness.addressBloc.add(const MapViewCreated(mapViewId: 7));
     }
 
     await $(
@@ -150,7 +109,7 @@ void main() {
     expect($('Lat: 3.157900, Lng: 101.711500'), findsOneWidget);
     expect($('Confirm Address'), findsOneWidget);
 
-    addressBloc.add(
+    harness.addressBloc.add(
       const MapCoordinateUpdated(latitude: 3.140000, longitude: 101.690000),
     );
     await $(
@@ -161,7 +120,7 @@ void main() {
     await $('Checkout').waitUntilVisible(timeout: const Duration(seconds: 10));
 
     expect(
-      userRepository.updatedAddress,
+      harness.updatedAddress,
       const AddressEntity(
         latitude: 3.140000,
         longitude: 101.690000,
@@ -170,6 +129,7 @@ void main() {
       ),
     );
     expect($('Checkout'), findsOneWidget);
+    await Future<void>.delayed(const Duration(seconds: 2));
   });
 }
 
@@ -198,44 +158,6 @@ class _FakeMapRemoteData implements MapRemoteData {
   void dispose() {
     _updates.close();
   }
-}
-
-class _FakeMapRepository implements MapRepository {
-  static const _initialAddress = AddressEntity(
-    latitude: 3.1579,
-    longitude: 101.7115,
-    formattedAddress: 'Kuala Lumpur City Centre, Malaysia',
-    placeId: 'initial_place',
-  );
-
-  static const _resolvedAddress = AddressEntity(
-    latitude: 3.1400,
-    longitude: 101.6900,
-    formattedAddress: 'Bukit Bintang, Malaysia',
-    placeId: 'resolved_place',
-  );
-
-  @override
-  Future<Either<errors.Failure, AddressEntity>> resolveInitialAddress() async =>
-      right(_initialAddress);
-
-  @override
-  Future<Either<errors.Failure, AddressEntity>> reverseGeocode({
-    required double latitude,
-    required double longitude,
-    String fallbackPlaceId = 'unknown_place',
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    return right(_resolvedAddress);
-  }
-
-  @override
-  Future<Either<errors.Failure, Unit>> updateSelectedAddressOnMap({
-    required int mapViewId,
-    required AddressEntity address,
-    bool moveCamera = true,
-    double zoom = 16,
-  }) async => right(unit);
 }
 
 class _FakeUserRemoteData implements UserRemoteData {
